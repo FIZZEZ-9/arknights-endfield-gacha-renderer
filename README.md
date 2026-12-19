@@ -1,63 +1,111 @@
-# Pull Stage · 十连结算图
+# Pull Stage · 终末地风格十连结算图
 
-把 **恰好 10 张**本地立绘按给定顺序排成一张 **1920 × 976** 的 PNG。Skia 绘制面板和辉光，OpenCV 处理人脸对齐、剪影轮廓光和地面倒影。渲染器只接收已有结果，不生成抽卡概率，也不需要浏览器、机器人或数据库。
+**这是对 [Entropy-Increase-Team/endfield-plugin](https://github.com/Entropy-Increase-Team/endfield-plugin) 原项目角色结算模板的修改和 Python 移植。** 目标是模仿《明日方舟：终末地》的十连抽卡结算图。感谢原项目团队，特别感谢 [QingYingX](https://github.com/QingYingX) 提交的[原始模板](https://github.com/Entropy-Increase-Team/endfield-plugin/commit/bd32b91)。
 
-![十台不同配色的机器人与湿地倒影，全部由示例代码绘制](examples/preview.png)
+这是非官方社区项目，与游戏官方及上游团队没有隶属关系。输入十张本地图片，按顺序生成一张 PNG。只做十连出图，不模拟抽卡或管理卡池。
 
-## 先跑示例
+**[下载最新 Release](https://github.com/FIZZEZ-9/pull-stage/releases/latest)** · [使用自己的图片](#换成自己的立绘) · [自定义星标和字体](assets/README.md) · [AI 开发与维护说明](#ai-开发与维护)
 
-使用 Python 3.11 或更高版本，推荐 3.12。在虚拟环境里运行以下命令。
+![Pull Stage 自制机器人十连预览，展示剪影、轮廓光、星标、微缩文字和地面倒影](examples/preview.png)
+
+## 第一次使用
+
+1. 安装 [Python 3.12](https://www.python.org/downloads/)，Windows 推荐 64 位版本。
+2. 在 [Releases](https://github.com/FIZZEZ-9/pull-stage/releases/latest) 的 Assets 中下载文件名以 **`-starter.zip`** 结尾的入门包，完整解压到新的可写目录。
+3. Windows 双击 **`start.bat`**。macOS 和 Linux 在解压目录运行 `python3 start.py`。首次运行会创建独立的 `.venv` 并联网安装依赖。
+4. 打开同目录的 **`result.png`**。每次运行会覆盖这张图，想保留的结果请先另存。
+
+入门包已经准备了十张用[代码绘制](src/pull_stage/demo.py)的机器人图片。GitHub 自动生成的 Source code 压缩包供开发者使用。已安装这个项目的用户可直接运行 `python -m pull_stage --init my-pulls`，在新目录中生成示例和结果。
+
+## 换成自己的立绘
+
+把 `art/01.png` 到 `art/10.png` 换成自己的立绘。也可以在 `cards.json` 里修改每条记录的 `art` 路径。十条记录从左到右排列，允许重复。
+
+下面是 `cards` 数组中的一条记录。请保留完整的十条记录。
+
+```json
+{
+  "art": "art/01.png",
+  "rarity": "SSR",
+  "layout": "auto",
+  "is_new": true,
+  "microtext": "观测组 {index}\nDEMO  /  {rarity}"
+}
+```
+
+| 字段 | 用法 |
+| --- | --- |
+| `art` | 必填。静态 PNG、JPEG 或 WebP，最多 1600 万像素。相对路径从清单所在目录解析。 |
+| `rarity` | 必填。`R`、`SR`、`SSR`、`SP`、`UR` 分别绘制 3、4、5、6、7 枚标志。 |
+| `layout` | 默认 `auto`。透明底全身图可用 `full` 显示剪影和倒影。头像或半身图用 `portrait`。无透明背景时只显示肖像。 |
+| `is_new` | `true` 显示 NEW，默认 `false`。 |
+| `height_cm` | 正数，调整全身剪影的相对高度。换图后可删掉示例数值，让程序自动估算。 |
+| `microtext` | 仅覆盖这张卡的微缩文字。省略则使用全局设置，空字符串隐藏。 |
+
+### 分辨率与缩放
+
+修改 `cards.json` 顶层的 `"resolution": "2k"`。支持下表的预设，也能直接填整数宽度，例如 `"resolution": 2048`。高度按原版式的 1600∶813 等比计算，不裁图。
+
+| 预设 | 输出尺寸 |
+| --- | --- |
+| `1k`（默认） | 1920 × 976 |
+| `2k` | 2560 × 1301 |
+| `3k` | 3072 × 1561 |
+| `4k` | 3840 × 1951 |
+
+也可以把 `resolution` 换成 `"scale": 1.5`，以 1920 像素为基准输出 2880 像素宽。两个字段只选一个。允许宽度为 320 至 4096 像素。内部画布为 3200 × 1626，超过此宽度时使用 Lanczos 插值放大。
+
+### 微缩文字与自备资源
+
+在清单顶层修改 `"microtext": "招募记录 {index}\nARCHIVE  /  {rarity}"`，星级下方就会显示两行小字。用 `\n` 换行，`{index}` 替换为 01 至 10，`{rarity}` 替换为稀有度。每行最多 80 个字符，过长会压缩，建议用短句。
+
+程序会读取清单旁的 `assets/`。可将有权使用的单枚星级标志放在 `assets/star.png`，按等级覆盖用 `assets/star-SSR.png` 等。还可替换 `assets/new.png` 和 `assets/font.ttf`。中文缺字时请提供支持中文的字体。详见[资源位置说明](assets/README.md)。
+
+本仓库和入门包不附带官方游戏立绘、截图、Logo 或字体，不会下载这些资源。请自行确认素材的使用和发布权限。
+
+## 命令行与 Python
+
+以下命令在源码目录的虚拟环境中运行。使用 Release 里的 wheel 也可以通过 `python -m pip install 文件名.whl` 安装。
 
 ```sh
-git clone https://github.com/FIZZEZ-9/pull-stage.git
-cd pull-stage
 python -m pip install .
-python examples/demo.py --keep .cache/demo -o preview.png
+python -m pull_stage --init my-pulls --seed 42
+python -m pull_stage my-pulls/cards.json --resolution 2k --microtext "RECORD {index}\n{rarity}" -o result.png
+python -m pull_stage my-pulls/cards.json --width 2048 --assets my-pulls/assets -o custom.png
+python -m pull_stage my-pulls/cards.json --scale 0.5 -o small.png
 ```
 
-[示例脚本](examples/demo.py) 用几何图形绘制机器人。`--keep` 会把十张输入图和一份可编辑的 `cards.json` 放到指定目录。可以替换图片，再从命令行重新出图。
-
-```sh
-python -m pull_stage .cache/demo/cards.json --seed 42 -o result.png
-```
-
-## 接入自己的项目
+命令行尺寸和全局文字参数优先于清单顶层设置。旧版的十条记录 JSON 数组依然可用。请仅打开可信清单和素材。
 
 ```python
 from pathlib import Path
 from pull_stage import Card, Renderer
 
+root = Path("my-pulls")
 ranks = ["R", "SR", "R", "SSR", "SP", "UR", "R", "SR", "R", "SSR"]
 cards = [
-    Card(Path(".cache/demo") / f"rover-{i}.png", rank,
-         layout="full", is_new=i in (4, 9), height_cm=104 + (i * 11) % 31)
-    for i, rank in enumerate(ranks)
+    Card(root / "art" / f"{i:02}.png", rank, layout="full", is_new=i in (5, 10))
+    for i, rank in enumerate(ranks, 1)
 ]
-with Renderer(cache_dir=".cache/render") as renderer:
-    png = renderer.png(cards, floor_seed=42)
-    Path("result.png").write_bytes(png)
+with Renderer(resolution="2k", assets_dir=root / "assets",
+              microtext="RECORD {index}\n{rarity}") as renderer:
+    Path("result.png").write_bytes(renderer.png(cards, floor_seed=42))
 ```
 
-命令行清单是含 10 个对象的 JSON 数组，每个对象与 `Card` 使用相同字段。允许重复卡牌，`is_new` 按位置单独绘制。
+- 固定 `--seed` 或 `floor_seed` 可复现地面纹理。批量出图时可复用 `Renderer`，替换图标或字体后请重新创建。
+- `--cache-dir` 或 `cache_dir` 会把构图数据和剪影遮罩写到本地，建议选择非公开目录。
+- 默认用 OpenCV 编码。使用 `python -m pip install ".[fast]"` 可启用 ISA-L。最终 PNG 各通道舍入到最接近的 3 的倍数，最大变化为 1 级。
+- 可选 GPU 路径需要 EGL 和 OpenGL 4.3。使用 `python -m pip install ".[gpu]"` 后加 `--gpu` 或 `Renderer(gpu=True)`，失败时回退到 CPU。
+- 运行 `python -m unittest discover -s tests -v` 执行测试。
 
-| 字段 | 取值 |
-| --- | --- |
-| `art` | 必填。静态 PNG、JPEG 或 WebP，最多 1600 万像素。清单中的相对路径从 JSON 所在目录解析。 |
-| `rarity` | 必填。按星数从 3 到 7 依次为 `R`、`SR`、`SSR`、`SP`、`UR`。 |
-| `layout` | 默认 `auto`。透明底全身图可选 `full` 来生成剪影和倒影。头像、半身或无透明通道的图片使用 `portrait` 效果。 |
-| `is_new` | 布尔值，默认关闭。开启后在前景叠加 NEW。 |
-| `height_cm` | 可选正数。调整全身剪影的相对高度，默认根据构图估算。 |
+## AI 开发与维护
 
-### 运行细节
+**本子项目新增和改写的代码 100% 由 AI 完成。** 这项说明只针对 Pull Stage 的开发工作。原项目、第三方库和人脸检测模型的贡献归各自作者所有。
 
-- 批量出图时可复用同一个 `Renderer`。默认只缓存到内存，设置 `cache_dir` 或 `--cache-dir` 后会额外保存构图参数及剪影遮罩。请将缓存放在非公开目录。
-- `floor_seed` 或 `--seed` 固定地面纹理的随机种子。最终编码会把 RGB 各通道舍入到最近的 3 的倍数，每个通道最多变化 1 级。
-- `python -m pip install ".[fast]"` 启用可选的 ISA-L 编码。默认编码使用 OpenCV。
-- 可选 GPU 路径需安装 `python -m pip install ".[gpu]"`，并提供 EGL 和 OpenGL 4.3。用 `Renderer(gpu=True)` 或 `--gpu` 请求加速，初始化或渲染失败时自动回退到 CPU。
-- 命令行按清单读取本地文件，仅使用可信清单。运行 `python -m unittest discover -s tests -v` 执行测试。
+作为维护者，我目前没有独立审查、解决冲突和合并代码的能力。欢迎通过 Issue 提交可复现的问题、运行环境和示例。Pull Request 可能不会合并，即使决定合并，也会由 AI 完成审查、修改和合并操作。
 
-## 来源与许可
+## 上游、致谢与许可
 
-本项目是独立的社区移植，版式和部分样式改编自 [endfield-plugin](https://github.com/Entropy-Increase-Team/endfield-plugin/tree/32167dfd5dbefa0a5ccaeae20ed7f153d59a75f5) 中 [QingYingX 提交的模板](https://github.com/Entropy-Increase-Team/endfield-plugin/commit/bd32b91)。代码沿用 [AGPL-3.0](LICENSE)，人脸检测模型保留 MIT 声明。详见 [NOTICE.md](NOTICE.md)。
+再次感谢 **[Entropy-Increase-Team](https://github.com/Entropy-Increase-Team/endfield-plugin)** 及 **[QingYingX](https://github.com/QingYingX)**。本项目沿用[原项目的角色结算版式与部分样式](https://github.com/Entropy-Increase-Team/endfield-plugin/blob/32167dfd5dbefa0a5ccaeae20ed7f153d59a75f5/resources/gacha/role/gacha_display.html)，将 HTML 与浏览器截图流程改为 Skia 离屏绘制和 OpenCV 图像处理。
 
-仓库不提供游戏立绘、截图、商标图案或字体文件。请使用有权使用和发布的素材。
+代码沿用 [AGPL-3.0](LICENSE)。感谢 [nagadomi](https://github.com/nagadomi/lbpcascade_animeface) 提供插画人脸检测模型，MIT 许可和版权声明保留在 XML 内。修改记录和来源详见 [NOTICE.md](NOTICE.md)。

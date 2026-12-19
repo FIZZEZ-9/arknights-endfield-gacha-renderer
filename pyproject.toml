@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pull-stage"
-version = "0.1.0"
-description = "Ten-pull PNG renderer with auto-framing, rim lighting and procedural stage reflections"
+version = "0.2.0"
+description = "Unofficial Arknights: Endfield-inspired ten-pull PNG renderer adapted from endfield-plugin"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "AGPL-3.0-only"

@@ -1,0 +1,15 @@
+Pull Stage · 《明日方舟：终末地》风格十连结算图（非官方）
+
+1. 把整个 ZIP 解压到一个可写的新文件夹。安装 64 位 Python 3.12。
+2. Windows 双击 start.bat。macOS 或 Linux 在解压目录执行 python3 start.py。
+   首次运行会在当前目录建立 .venv 并联网安装依赖。请等到出现 result.png。
+3. 将 art 文件夹中的 01.png 至 10.png 换成自己有权使用的图片。建议用透明底全身立绘。
+4. 用记事本打开 cards.json，修改 resolution、microtext、每张卡的 rarity 和 is_new。
+   1k、2k、3k、4k 分别对应 1920、2560、3072、3840 像素宽。也可填 2048 等整数。
+   微缩文字用 \n 换行，{index} 是序号，{rarity} 是稀有度。使用空字符串可隐藏。
+   半身图请把该条的 layout 改为 portrait。换图后可以删除示例的 height_cm 字段，恢复自动估算。
+5. 可选替换图标和字体的路径见 assets/README.md。重新启动会覆盖 result.png，请先另存需要保留的图片。
+
+本项目修改自 Entropy-Increase-Team/endfield-plugin，感谢 QingYingX 的原始模板。
+本子项目新增及改写代码 100% 由 AI 完成。完整说明、许可和维护方式见 README.md 与 NOTICE.md。
+项目主页 https://github.com/FIZZEZ-9/pull-stage

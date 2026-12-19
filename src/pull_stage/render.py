@@ -22,13 +22,13 @@ except ImportError:
     isal_zlib = None
 
 from .art import prepare_card
+from .customize import DEFAULT_MICROTEXT, check_text, draw_microtext, output_width, read_font, read_icon
 
 
 logger = logging.getLogger(__name__)
 CARD_COUNT = 10
 STAGE_WIDTH = 1600
 OUTPUT_SCALE = 2
-MAX_OUTPUT_WIDTH = 1920
 STAR_COUNT = {"R": 3, "SR": 4, "SSR": 5, "SP": 6, "UR": 7}
 SCREEN_BOTTOM = 696
 FOOT_DEPTH = 18
@@ -185,21 +185,19 @@ def star_art() -> skia.Image:
     return surface.makeImageSnapshot()
 
 
-@lru_cache(maxsize=len(STAR_COUNT))
-def star_strip(rarity):
+def star_strip(rarity, icon=None):
     count = STAR_COUNT[rarity]
     pitch = 23 * OUTPUT_SCALE
     surface = skia.Surface((count - 1) * pitch + 22 * OUTPUT_SCALE, 22 * OUTPUT_SCALE)
     canvas = surface.getCanvas()
     canvas.clear(skia.ColorTRANSPARENT)
-    star = star_art()
+    star = star_art() if icon is None else image(icon)
     for offset in range(count):
         canvas.drawImage(star, offset * pitch, 0)
     return surface.makeImageSnapshot()
 
 
-def draw_rarity_mark(canvas, width, rarity):
-    strip = star_strip(rarity)
+def draw_rarity_mark(canvas, width, strip):
     strip_width = min(strip.width() / OUTPUT_SCALE, width * .94)
     strip_height = strip.height() * strip_width / strip.width()
     bounds = skia.Rect.MakeXYWH((width - strip_width) / 2, SCREEN_BOTTOM - 48, strip_width, strip_height)
@@ -514,7 +512,7 @@ def encode_settlement_png(pixels: np.ndarray, workers=None) -> bytes:
     return output.getvalue()
 
 
-def render_panel(bust, panel_width, rarity, full_body, aligned):
+def render_panel(bust, panel_width, rarity, full_body, aligned, strip):
     """Cache the opaque display before neighboring light and NEW are drawn."""
     surface = skia.Surface(panel_width * OUTPUT_SCALE, SCREEN_BOTTOM * OUTPUT_SCALE)
     canvas = surface.getCanvas()
@@ -544,7 +542,7 @@ def render_panel(bust, panel_width, rarity, full_body, aligned):
         stops = (0, .26, .66, 1) if rarity == "SSR" else (0, .25, .64, 1)
         vertical(canvas, panel_width, SCREEN_BOTTOM * .47, SCREEN_BOTTOM, ART_LIGHT[rarity], stops)
     draw_dots(canvas, panel_width, rarity)
-    draw_rarity_mark(canvas, panel_width, rarity)
+    draw_rarity_mark(canvas, panel_width, strip)
     return surface.makeImageSnapshot()
 
 
@@ -555,8 +553,11 @@ class Card:
     layout: str = "auto"
     is_new: bool = False
     height_cm: float | None = None
+    microtext: str | None = None
 
     def __post_init__(self):
+        if self.microtext is not None:
+            check_text(self.microtext)
         if self.rarity not in STAR_COUNT:
             raise ValueError(f"Unknown rarity: {self.rarity!r}")
         if self.layout not in ("auto", "portrait", "full"):
@@ -572,7 +573,30 @@ class Card:
 class Renderer:
     """Reuse prepared panels across draws. Use as a context manager to release workers."""
 
-    def __init__(self, *, cache_dir: str | Path | None = None, screen_light=True, gpu=False):
+    def __init__(
+        self, *, cache_dir: str | Path | None = None, screen_light=True, gpu=False,
+        assets_dir: str | Path | None = None, microtext: str = DEFAULT_MICROTEXT,
+        resolution: str | int | None = None, scale: float | None = None,
+    ):
+        self.width = output_width(resolution, scale)
+        check_text(microtext)
+        self.microtext = microtext
+        self.face = None
+        self.badge = new_badge()
+        icons = {}
+        if assets_dir is not None:
+            root = Path(assets_dir)
+            if not root.is_dir():
+                raise ValueError(f"Assets directory not found: {root}")
+            size = (22 * OUTPUT_SCALE,) * 2
+            common = read_icon(root / "star.png", size)
+            for rank in STAR_COUNT:
+                icons[rank] = read_icon(root / f"star-{rank}.png", size) or common
+            badge = read_icon(root / "new.png", (270, 120))
+            if badge is not None:
+                self.badge = image(badge)
+            self.face = read_font(root / "font.ttf")
+        self.strips = {rank: star_strip(rank, icons.get(rank)) for rank in STAR_COUNT}
         self.art_cache = Path(cache_dir).resolve() if cache_dir is not None else None
         self.screen_light = screen_light
         self.lock = Lock()
@@ -624,7 +648,7 @@ class Renderer:
         bust, figure, aligned = prepare_card(
             path, layout, rarity, width, density=OUTPUT_SCALE, height_cm=height_cm, cache_dir=self.art_cache,
         )
-        screen = render_panel(image(bust), width, rarity, figure is not None, aligned)
+        screen = render_panel(image(bust), width, rarity, figure is not None, aligned, self.strips[rarity])
         return screen, image(figure) if figure is not None else None
 
     def _png(self, results, floor_seed=None):
@@ -693,10 +717,15 @@ class Renderer:
                 draw_contact(canvas, rect, figure)
                 canvas.drawImageRect(figure, rect, CUBIC)
             if card.is_new:
-                badge = new_badge()
-                w = badge.width() / 3
-                canvas.drawImageRect(badge, skia.Rect.MakeXYWH((panel_width - w) / 2, SCREEN_BOTTOM - 148, w, 104), CUBIC)
+                w, h = self.badge.width() / 3, self.badge.height() / 3
+                dest = skia.Rect.MakeXYWH((panel_width - w) / 2, SCREEN_BOTTOM - 96 - h / 2, w, h)
+                canvas.drawImageRect(self.badge, dest, CUBIC)
             canvas.restore()
+
+        # Draw after the foreground so even wide silhouettes leave the small print readable.
+        for position, ((left, right, rank, _), card) in enumerate(zip(panels, results), 1):
+            label = self.microtext if card.microtext is None else card.microtext
+            draw_microtext(canvas, left, right, SCREEN_BOTTOM, label, self.face, position, rank)
 
         shade_stage_edges(canvas, width, gutter)
         credit = template_credit()
@@ -705,9 +734,9 @@ class Renderer:
             credit.width() / OUTPUT_SCALE, credit.height() / OUTPUT_SCALE,
         ), CUBIC)
         pixels = surface.makeImageSnapshot().toarray(colorType=RGBA)
-        if pixels.shape[1] > MAX_OUTPUT_WIDTH:
-            output_height = round(pixels.shape[0] * MAX_OUTPUT_WIDTH / pixels.shape[1])
-            pixels = cv2.resize(pixels, (MAX_OUTPUT_WIDTH, output_height), interpolation=cv2.INTER_LANCZOS4)
+        if pixels.shape[1] != self.width:
+            output_height = round(HEIGHT * self.width / STAGE_WIDTH)
+            pixels = cv2.resize(pixels, (self.width, output_height), interpolation=cv2.INTER_LANCZOS4)
         return encode_settlement_png(pixels, self.workers)
 
     def png(self, cards: Sequence[Card], *, floor_seed: int | None = None) -> bytes:

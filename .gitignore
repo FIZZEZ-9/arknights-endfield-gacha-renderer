@@ -11,3 +11,9 @@ dist/
 .env*
 .cache/
 cards.json
+
+/assets/*
+!/assets/README.md
+*.ttf
+*.otf
+*.ttc

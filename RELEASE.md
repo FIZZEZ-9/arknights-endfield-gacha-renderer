@@ -1,0 +1,19 @@
+**Pull Stage 是对 [Entropy-Increase-Team/endfield-plugin](https://github.com/Entropy-Increase-Team/endfield-plugin) 原项目角色结算模板的修改和移植，模仿《明日方舟：终末地》的十连结算图。** 感谢原团队和 [QingYingX](https://github.com/Entropy-Increase-Team/endfield-plugin/commit/bd32b91)。这是非官方社区项目，只生成十连图片。
+
+### 下载与使用
+
+1. 下载下方 **[pull-stage-0.2.0-starter.zip](https://github.com/FIZZEZ-9/pull-stage/releases/download/v0.2.0/pull-stage-0.2.0-starter.zip)** 并完整解压，推荐安装 64 位 Python 3.12。
+2. Windows 双击 `start.bat`，macOS 或 Linux 执行 `python3 start.py`。首次启动需联网安装依赖，完成后查看 `result.png`。
+3. 用自己的图片替换 `art/01.png` 至 `art/10.png`，编辑 `cards.json` 并重新运行。开发者也可单独下载 wheel 安装。
+
+### 本版功能
+
+- `resolution` 支持 1K、2K、3K、4K 和指定像素宽度，也可换成 `scale` 等比缩放。
+- `microtext` 支持两行文字、逐卡设置、自动序号和稀有度。
+- 在 `assets/` 中可放置自备的单枚星级标志、分级图标、NEW 标记和字体。发行包不包含游戏官方素材。
+
+[完整用法](https://github.com/FIZZEZ-9/pull-stage/blob/v0.2.0/README.md) · [资源位置](https://github.com/FIZZEZ-9/pull-stage/blob/v0.2.0/assets/README.md) · [来源与许可](https://github.com/FIZZEZ-9/pull-stage/blob/v0.2.0/NOTICE.md)
+
+本子项目新增及改写代码 100% 由 AI 完成。我没有独立审查和合并代码的能力，PR 可能不会合并。即使合并，也会由 AI 完成。
+
+![自制机器人十连预览](https://raw.githubusercontent.com/FIZZEZ-9/pull-stage/v0.2.0/examples/preview.png)
