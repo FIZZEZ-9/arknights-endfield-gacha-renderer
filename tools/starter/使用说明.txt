@@ -5,6 +5,7 @@ Arknights Endfield Gacha Renderer · 《明日方舟：终末地》风格十连�
    首次运行会在当前目录建立 .venv 并联网安装依赖。请等到出现 result.png。
 3. 示例包含 8 张不同的透明立绘，十个位置可分别替换。用自己的图片替换 art 中的 01.png 至 10.png。
 4. 用记事本打开 cards.json，修改 resolution、microtext、每张卡的 rarity 和 is_new。
+   将 is_new 设为 true 即可自动绘制发光的 NEW，无需额外图片。
    1k、2k、3k、4k 分别对应 1920、2560、3072、3840 像素宽。也可填 2048 等整数。
    微缩文字用 \n 换行，{index} 是序号，{rarity} 是稀有度。使用空字符串可隐藏。
    半身图请把该条的 layout 改为 portrait。全身图默认自动估算身高，可用 height_cm 手动调整。

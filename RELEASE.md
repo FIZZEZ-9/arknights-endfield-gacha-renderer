@@ -14,9 +14,9 @@
 
 - `resolution` 支持 1K、2K、3K、4K 和指定像素宽度，也可换成 `scale` 等比缩放。
 - `microtext` 支持两行文字、逐卡设置、自动序号和稀有度。
-- 在 `assets/` 中可放置自备的单枚星级标志、分级图标、NEW 标记和字体。发行包不包含游戏官方素材。
+- 将 `is_new` 设为 `true` 即可自动绘制 NEW。可在 `assets/` 中自定义星标和字体。发行包不包含游戏官方素材。
 
-[完整用法](https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer/blob/v0.2.2/README.md) · [资源位置](https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer/blob/v0.2.2/assets/README.md) · [来源与许可](https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer/blob/v0.2.2/NOTICE.md)
+[中文用法](https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer/blob/main/README.md) · [English guide](https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer/blob/main/README.en.md) · [资源位置](https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer/blob/main/assets/README.md) · [来源与许可](https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer/blob/v0.2.2/NOTICE.md)
 
 本子项目新增及改写代码 100% 由 AI 完成。我没有独立审查和合并代码的能力，PR 可能不会合并。即使合并，也会由 AI 完成。
 

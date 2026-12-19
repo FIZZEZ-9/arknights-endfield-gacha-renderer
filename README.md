@@ -1,6 +1,6 @@
 # Arknights Endfield Gacha Renderer
 
-Unofficial Python renderer for **Arknights: Endfield** ten-pull gacha results. Turn ten local illustrations into a PNG. Based on [endfield-plugin](https://github.com/Entropy-Increase-Team/endfield-plugin).
+**简体中文** · [English](README.en.md)
 
 ## 终末地风格十连结算图
 
@@ -8,7 +8,7 @@ Unofficial Python renderer for **Arknights: Endfield** ten-pull gacha results. T
 
 这是非官方社区项目，与游戏官方及上游团队没有隶属关系。输入十张本地图片，按顺序生成一张 PNG。只做十连出图，不模拟抽卡或管理卡池。
 
-**[下载最新 Release](https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer/releases/latest)** · [使用自己的图片](#换成自己的立绘) · [自定义星标和字体](assets/README.md) · [AI 开发与维护说明](#ai-开发与维护)
+**[下载最新 Release](https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer/releases/latest)** · [使用自己的图片](#换成自己的立绘) · [渲染流程](#渲染流程) · [自定义星标和字体](assets/README.md) · [AI 开发与维护说明](#ai-开发与维护)
 
 ![Arknights Endfield Gacha Renderer 透明立绘十连预览，展示剪影、轮廓光、星标、微缩文字和地面倒影](examples/preview.png)
 
@@ -19,7 +19,14 @@ Unofficial Python renderer for **Arknights: Endfield** ten-pull gacha results. T
 3. Windows 双击 **`start.bat`**。macOS 和 Linux 在解压目录运行 `python3 start.py`。首次运行会创建独立的 `.venv` 并联网安装依赖。
 4. 打开同目录的 **`result.png`**。每次运行会覆盖这张图，想保留的结果请先另存。
 
-入门包和命令行示例使用同一组 [8 张透明立绘](src/pull_stage/sample_art)。十连中有两张重复出场，十个位置都可以分别换图。GitHub 自动生成的 Source code 压缩包供开发者使用。已安装这个项目的用户可直接运行 `python -m pull_stage --init my-pulls`，在新目录中生成示例和结果。
+入门包和命令行示例使用同一组 8 张透明立绘。十连中有两张重复出场，十个位置都可以分别换图。GitHub 自动生成的 Source code 压缩包供开发者使用。已安装这个项目的用户可直接运行 `python -m pull_stage --init my-pulls`，在新目录中生成示例和结果。
+
+## 渲染流程
+
+1. **构图** · `art.py` 和 `framing.py` 根据人脸和透明轮廓裁出肖像，为全身立绘生成剪影与轮廓光。
+2. **屏幕** · `render.py` 用 Skia 绘制十块面板，把肖像、星标和微缩文字合成后再加辉光。
+3. **倒影** · OpenCV 根据屏幕和脚部的位置生成地面倒影，可选用 `gpu_floor.py` 和 `floor.glsl` 加速。
+4. **前景与输出** · 最后叠加剪影和程序绘制的 NEW，等比缩放并编码为 PNG。剪影会遮住身后的星标和小字。
 
 ## 换成自己的立绘
 
@@ -42,7 +49,7 @@ Unofficial Python renderer for **Arknights: Endfield** ten-pull gacha results. T
 | `art` | 必填。静态 PNG、JPEG 或 WebP，最多 1600 万像素。相对路径从清单所在目录解析。 |
 | `rarity` | 必填。`R`、`SR`、`SSR`、`SP`、`UR` 分别绘制 3、4、5、6、7 枚标志。 |
 | `layout` | 默认 `auto`。透明底全身图可用 `full` 显示剪影和倒影。头像或半身图用 `portrait`。无透明背景时只显示肖像。 |
-| `is_new` | `true` 显示 NEW，默认 `false`。 |
+| `is_new` | 设为 `true` 时自动绘制发光的 NEW，无需提供图片。默认 `false`。 |
 | `height_cm` | 正数，调整全身剪影的相对高度。省略时由程序自动估算。 |
 | `microtext` | 仅覆盖这张卡的微缩文字。省略则使用全局设置，空字符串隐藏。 |
 
@@ -63,7 +70,7 @@ Unofficial Python renderer for **Arknights: Endfield** ten-pull gacha results. T
 
 在清单的全局设置中修改 `"microtext": "招募记录 {index}\nARCHIVE  /  {rarity}"`，两行小字会绘制在星标下方的屏幕上，随屏幕一起反射到地面。前景剪影会自然遮挡文字。用 `\n` 换行，`{index}` 替换为 01 至 10，`{rarity}` 替换为稀有度。每行最多 80 个字符，过长会压缩，建议用短句。
 
-程序会读取清单旁的 `assets/`。可将有权使用的单枚星级标志放在 `assets/star.png`，按等级覆盖用 `assets/star-SSR.png` 等。还可替换 `assets/new.png` 和 `assets/font.ttf`。中文缺字时请提供支持中文的字体。详见[资源位置说明](assets/README.md)。
+程序会读取清单旁的 `assets/`。可将有权使用的单枚星级标志放在 `assets/star.png`，按等级覆盖用 `assets/star-SSR.png` 等。中文缺字时可将支持中文的字体放入 `assets/font.ttf`。详见[资源位置说明](assets/README.md)。
 
 本仓库和入门包不附带官方游戏立绘、截图、Logo 或字体，不会下载这些资源。请自行确认素材的使用和发布权限。
 
