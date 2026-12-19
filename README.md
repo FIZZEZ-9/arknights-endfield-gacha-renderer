@@ -1,17 +1,21 @@
-# Pull Stage · 终末地风格十连结算图
+# Arknights Endfield Gacha Renderer
+
+Unofficial Python renderer for **Arknights: Endfield** ten-pull gacha results. Turn ten local illustrations into a PNG. Based on [endfield-plugin](https://github.com/Entropy-Increase-Team/endfield-plugin).
+
+## 终末地风格十连结算图
 
 **这是对 [Entropy-Increase-Team/endfield-plugin](https://github.com/Entropy-Increase-Team/endfield-plugin) 原项目角色结算模板的修改和 Python 移植。** 目标是模仿《明日方舟：终末地》的十连抽卡结算图。感谢原项目团队，特别感谢 [QingYingX](https://github.com/QingYingX) 提交的[原始模板](https://github.com/Entropy-Increase-Team/endfield-plugin/commit/bd32b91)。
 
 这是非官方社区项目，与游戏官方及上游团队没有隶属关系。输入十张本地图片，按顺序生成一张 PNG。只做十连出图，不模拟抽卡或管理卡池。
 
-**[下载最新 Release](https://github.com/FIZZEZ-9/pull-stage/releases/latest)** · [使用自己的图片](#换成自己的立绘) · [自定义星标和字体](assets/README.md) · [AI 开发与维护说明](#ai-开发与维护)
+**[下载最新 Release](https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer/releases/latest)** · [使用自己的图片](#换成自己的立绘) · [自定义星标和字体](assets/README.md) · [AI 开发与维护说明](#ai-开发与维护)
 
-![Pull Stage 自制机器人十连预览，展示剪影、轮廓光、星标、微缩文字和地面倒影](examples/preview.png)
+![Arknights Endfield Gacha Renderer 自制机器人十连预览，展示剪影、轮廓光、星标、微缩文字和地面倒影](examples/preview.png)
 
 ## 第一次使用
 
 1. 安装 [Python 3.12](https://www.python.org/downloads/)，Windows 推荐 64 位版本。
-2. 在 [Releases](https://github.com/FIZZEZ-9/pull-stage/releases/latest) 的 Assets 中下载文件名以 **`-starter.zip`** 结尾的入门包，完整解压到新的可写目录。
+2. 在 [Releases](https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer/releases/latest) 的 Assets 中下载文件名以 **`-starter.zip`** 结尾的入门包，完整解压到新的可写目录。
 3. Windows 双击 **`start.bat`**。macOS 和 Linux 在解压目录运行 `python3 start.py`。首次运行会创建独立的 `.venv` 并联网安装依赖。
 4. 打开同目录的 **`result.png`**。每次运行会覆盖这张图，想保留的结果请先另存。
 
@@ -57,7 +61,7 @@
 
 ### 微缩文字与自备资源
 
-在清单顶层修改 `"microtext": "招募记录 {index}\nARCHIVE  /  {rarity}"`，星级下方就会显示两行小字。用 `\n` 换行，`{index}` 替换为 01 至 10，`{rarity}` 替换为稀有度。每行最多 80 个字符，过长会压缩，建议用短句。
+在清单的全局设置中修改 `"microtext": "招募记录 {index}\nARCHIVE  /  {rarity}"`，两行小字会绘制在星标下方的屏幕上，随屏幕一起反射到地面。前景剪影会自然遮挡文字。用 `\n` 换行，`{index}` 替换为 01 至 10，`{rarity}` 替换为稀有度。每行最多 80 个字符，过长会压缩，建议用短句。
 
 程序会读取清单旁的 `assets/`。可将有权使用的单枚星级标志放在 `assets/star.png`，按等级覆盖用 `assets/star-SSR.png` 等。还可替换 `assets/new.png` 和 `assets/font.ttf`。中文缺字时请提供支持中文的字体。详见[资源位置说明](assets/README.md)。
 
@@ -65,7 +69,7 @@
 
 ## 命令行与 Python
 
-以下命令在源码目录的虚拟环境中运行。使用 Release 里的 wheel 也可以通过 `python -m pip install 文件名.whl` 安装。
+项目原名 Pull Stage。为兼容已有脚本，Python 包名和命令仍为 `pull-stage`，导入名仍为 `pull_stage`。以下命令在源码目录的虚拟环境中运行。使用 Release 里的 wheel 也可以通过 `python -m pip install 文件名.whl` 安装。
 
 ```sh
 python -m pip install .
@@ -100,7 +104,7 @@ with Renderer(resolution="2k", assets_dir=root / "assets",
 
 ## AI 开发与维护
 
-**本子项目新增和改写的代码 100% 由 AI 完成。** 这项说明只针对 Pull Stage 的开发工作。原项目、第三方库和人脸检测模型的贡献归各自作者所有。
+**本子项目新增和改写的代码 100% 由 AI 完成。** 这项说明只针对 Arknights Endfield Gacha Renderer 的开发工作。原项目、第三方库和人脸检测模型的贡献归各自作者所有。
 
 作为维护者，我目前没有独立审查、解决冲突和合并代码的能力。欢迎通过 Issue 提交可复现的问题、运行环境和示例。Pull Request 可能不会合并，即使决定合并，也会由 AI 完成审查、修改和合并操作。
 

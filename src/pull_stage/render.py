@@ -693,8 +693,11 @@ class Renderer:
                 canvas.drawRect(skia.Rect.MakeLTRB(left, 0, right, SCREEN_BOTTOM), skia.Paint(
                     Color=color(glow), ImageFilter=skia.ImageFilters.Blur(5, 5),
                 ))
-        for (left, right, _, _), (screen, _) in zip(panels, materials):
+        # Per-slot text belongs to the screen, before bloom, reflections and foreground figures.
+        for position, ((left, right, rank, _), (screen, _), card) in enumerate(zip(panels, materials, results), 1):
             canvas.drawImageRect(screen, skia.Rect.MakeLTRB(left, 0, right, SCREEN_BOTTOM))
+            label = self.microtext if card.microtext is None else card.microtext
+            draw_microtext(canvas, left, right, SCREEN_BOTTOM, label, self.face, position, rank)
 
         if self.screen_light:
             draw_screen_light(surface, width, gpu_draw, backing)
@@ -721,11 +724,6 @@ class Renderer:
                 dest = skia.Rect.MakeXYWH((panel_width - w) / 2, SCREEN_BOTTOM - 96 - h / 2, w, h)
                 canvas.drawImageRect(self.badge, dest, CUBIC)
             canvas.restore()
-
-        # Draw after the foreground so even wide silhouettes leave the small print readable.
-        for position, ((left, right, rank, _), card) in enumerate(zip(panels, results), 1):
-            label = self.microtext if card.microtext is None else card.microtext
-            draw_microtext(canvas, left, right, SCREEN_BOTTOM, label, self.face, position, rank)
 
         shade_stage_edges(canvas, width, gutter)
         credit = template_credit()

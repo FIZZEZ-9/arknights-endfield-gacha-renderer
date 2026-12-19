@@ -9,7 +9,7 @@ import skia
 
 
 PRESETS = {"1k": 1920, "2k": 2560, "3k": 3072, "4k": 3840}
-DEFAULT_MICROTEXT = "PULL STAGE\nNO. {index}   /   {rarity}"
+DEFAULT_MICROTEXT = "RECRUITMENT\nNO. {index}   /   {rarity}"
 
 
 def output_width(resolution=None, scale=None) -> int:
@@ -78,28 +78,26 @@ def draw_microtext(canvas, left, right, bottom, text, face, index, rarity):
     for row, label in enumerate(text.split("\n")):
         if not label.strip():
             continue
-        font = line_font(label, face, 7.8 if row == 0 else 6.6)
+        size, offset, tint = (6, 15, 0xC4FFFDF5) if row == 0 else (3.6, 6, 0x8CFFF9E9)
+        font = line_font(label, face, size)
         if font is None:
             # Minimal Linux containers may have no installed system fonts.
-            fallback = ImageFont.load_default(size=16 if row == 0 else 13)
-            bounds = fallback.getbbox(label, stroke_width=1)
+            fallback = ImageFont.load_default(size=round(size * 2))
+            bounds = fallback.getbbox(label)
             layer = Image.new("RGBA", (bounds[2] - bounds[0], bounds[3] - bounds[1]))
-            ImageDraw.Draw(layer).text((-bounds[0], -bounds[1]), label, font=fallback, fill="white",
-                                       stroke_width=1, stroke_fill="#00000070")
+            rgba = tuple((tint >> shift) & 255 for shift in (16, 8, 0, 24))
+            ImageDraw.Draw(layer).text((-bounds[0], -bounds[1]), label, font=fallback, fill=rgba)
             stamp = skia.Image.fromarray(np.asarray(layer), colorType=skia.ColorType.kRGBA_8888_ColorType)
             w, h = min(width, stamp.width() / 2), stamp.height() / 2
-            box = skia.Rect.MakeXYWH(center - w / 2, bottom - (18 if row == 0 else 6) - h / 2, w, h)
+            box = skia.Rect.MakeXYWH(center - w / 2, bottom - offset - h, w, h)
             canvas.drawImageRect(stamp, box, skia.SamplingOptions(skia.FilterMode.kLinear))
             continue
         length = font.measureText(label)
         if length <= 0:
             continue
         canvas.save()
-        canvas.translate(center, bottom - (15 if row == 0 else 4))
+        canvas.translate(center, bottom - offset)
         canvas.scale(min(1, width / length), 1)
-        outline = skia.Paint(Color=skia.ColorBLACK, Alphaf=.45, AntiAlias=True,
-                             Style=skia.Paint.kStroke_Style, StrokeWidth=1.2, StrokeJoin=skia.Paint.kRound_Join)
-        canvas.drawString(label, -length / 2, 0, font, outline)
-        paint = skia.Paint(Color=skia.ColorWHITE, Alphaf=.91 if row == 0 else .82, AntiAlias=True)
+        paint = skia.Paint(Color=tint, AntiAlias=True)
         canvas.drawString(label, -length / 2, 0, font, paint)
         canvas.restore()

@@ -11,7 +11,7 @@ from pull_stage.demo import generate
 root = Path(__file__).resolve().parents[1]
 version = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf8"))["project"]["version"]
 wheel = root / "dist" / f"pull_stage-{version}-py3-none-any.whl"
-archive = root / "dist" / f"pull-stage-{version}-starter.zip"
+archive = root / "dist" / f"arknights-endfield-gacha-renderer-{version}-starter.zip"
 with TemporaryDirectory() as tmp, ZipFile(archive, "w", compression=ZIP_DEFLATED) as bundle:
     sample = Path(tmp)
     generate(sample)

@@ -75,9 +75,27 @@ class CustomizationTests(TestCase):
             custom = renderer.png(altered, floor_seed=3)
             delta = np.any(np.asarray(Image.open(BytesIO(original))) != np.asarray(Image.open(BytesIO(custom))), axis=2)
             self.assertTrue(delta[800:836, 58:240].any())
-            self.assertFalse(delta[:, 250:].any())
+            # Neighboring screens stay independent. Reflected light can spread across the floor.
+            self.assertFalse(delta[:834, 250:].any())
+            self.assertTrue(delta[838:, 58:240].any())
         with Renderer() as renderer:
             self.assertFalse(np.array_equal(renderer.strips["SR"].toarray(colorType=RGBA)[22, 22, :3], [0, 255, 0]))
+
+    def test_silhouette_occludes_both_lines_of_screen_text(self):
+        # The opaque center of this cutout covers only part of a long label.
+        art = Image.new("RGBA", (100, 320))
+        art.paste("#abcfeb", (30, 10, 70, 310))
+        art.save(self.art)
+        cards = [Card(self.art, "R", layout="full")] * 10
+        with Renderer(microtext="", screen_light=False) as renderer:
+            blank = renderer.png(cards, floor_seed=12)
+            label = "M" * 32 + "\n" + "M" * 48
+            cards[0] = Card(self.art, "R", layout="full", microtext=label)
+            labeled = renderer.png(cards, floor_seed=12)
+        delta = np.any(np.asarray(Image.open(BytesIO(blank))) != np.asarray(Image.open(BytesIO(labeled))), axis=2)
+        for line in (delta[807:820], delta[822:832]):
+            self.assertTrue(line[:, 78:115].any())
+            self.assertFalse(line[:, 135:158].any())
 
     def test_bad_assets_and_text(self):
         with self.assertRaises(ValueError):

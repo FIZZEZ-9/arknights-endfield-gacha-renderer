@@ -1,4 +1,4 @@
-Pull Stage · 《明日方舟：终末地》风格十连结算图（非官方）
+Arknights Endfield Gacha Renderer · 《明日方舟：终末地》风格十连结算图（非官方）
 
 1. 把整个 ZIP 解压到一个可写的新文件夹。安装 64 位 Python 3.12。
 2. Windows 双击 start.bat。macOS 或 Linux 在解压目录执行 python3 start.py。
@@ -12,4 +12,4 @@ Pull Stage · 《明日方舟：终末地》风格十连结算图（非官方）
 
 本项目修改自 Entropy-Increase-Team/endfield-plugin，感谢 QingYingX 的原始模板。
 本子项目新增及改写代码 100% 由 AI 完成。完整说明、许可和维护方式见 README.md 与 NOTICE.md。
-项目主页 https://github.com/FIZZEZ-9/pull-stage
+项目主页 https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer

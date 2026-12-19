@@ -4,8 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pull-stage"
-version = "0.2.0"
-description = "Unofficial Arknights: Endfield-inspired ten-pull PNG renderer adapted from endfield-plugin"
+version = "0.2.1"
+description = "Unofficial Arknights: Endfield gacha ten-pull result renderer adapted from endfield-plugin"
+keywords = ["arknights", "endfield", "gacha", "ten-pull", "renderer"]
 readme = "README.md"
 requires-python = ">=3.11"
 license = "AGPL-3.0-only"
@@ -22,7 +23,7 @@ fast = ["isal>=1.7"]
 gpu = ["moderngl>=5.12,<6"]
 
 [project.urls]
-Repository = "https://github.com/FIZZEZ-9/pull-stage"
+Repository = "https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer"
 
 [project.scripts]
 pull-stage = "pull_stage.__main__:main"
