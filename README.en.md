@@ -8,7 +8,11 @@ This unofficial Python port modifies the [character results template](https://gi
 
 **[Download the latest release](https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer/releases/latest)** · [How it works](#how-it-works) · [Customize a pull](#customize-a-pull) · [Python API](#python-api)
 
-![Ten character portraits on illuminated panels with foreground silhouettes and floor reflections](examples/preview.png)
+![Full ten-pull preview with custom rarity icons, rim-lit silhouettes and floor reflections](https://raw.githubusercontent.com/FIZZEZ-9/arknights-endfield-gacha-renderer/main/examples/endfield-star-demo.png)
+
+[Full size · 3200 × 1626](https://raw.githubusercontent.com/FIZZEZ-9/arknights-endfield-gacha-renderer/main/examples/endfield-star-demo.png) · [Starter kit preview](examples/preview.png)
+
+This preview uses a custom rarity icon. The starter kit draws its own stars.
 
 ## Quick start
 

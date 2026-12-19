@@ -10,7 +10,11 @@
 
 **[下载最新 Release](https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer/releases/latest)** · [使用自己的图片](#换成自己的立绘) · [渲染流程](#渲染流程) · [自定义星标和字体](assets/README.md) · [AI 开发与维护说明](#ai-开发与维护)
 
-![Arknights Endfield Gacha Renderer 透明立绘十连预览，展示剪影、轮廓光、星标、微缩文字和地面倒影](examples/preview.png)
+![十连完整效果，展示自定义星标、屏幕辉光、角色剪影和地面倒影](https://raw.githubusercontent.com/FIZZEZ-9/arknights-endfield-gacha-renderer/main/examples/endfield-star-demo.png)
+
+[查看原图 · 3200 × 1626](https://raw.githubusercontent.com/FIZZEZ-9/arknights-endfield-gacha-renderer/main/examples/endfield-star-demo.png) · [查看入门包默认效果](examples/preview.png)
+
+上图使用自定义星标，入门包使用程序绘制的默认星标。
 
 ## 第一次使用
 
