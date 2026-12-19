@@ -1,4 +1,4 @@
-"""Render the built-in robot example using the Python API."""
+"""Render the bundled transparent illustrations using the Python API."""
 
 import argparse
 from pathlib import Path

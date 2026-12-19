@@ -1,13 +1,12 @@
 **Arknights Endfield Gacha Renderer 是对 [Entropy-Increase-Team/endfield-plugin](https://github.com/Entropy-Increase-Team/endfield-plugin) 原项目角色结算模板的修改和移植，模仿《明日方舟：终末地》的十连结算图。** 感谢原团队和 [QingYingX](https://github.com/Entropy-Increase-Team/endfield-plugin/commit/bd32b91)。这是非官方社区项目，只生成十连图片。
 
-### v0.2.1 修正
+### v0.2.2 演示更新
 
-- 项目从 Pull Stage 更名为 Arknights Endfield Gacha Renderer。原有 Python 导入名、命令和清单格式保持兼容。
-- 微缩文字回到星标所在的屏幕层，先参与发光和倒影，再由前景剪影遮挡。恢复原版的字号、位置和透明度，移除前景描边。
+仓库预览、入门包和 `python -m pull_stage --init my-pulls` 使用同一组 8 张透明立绘。十连中有两张重复出场，每个位置都可以独立换图。渲染方式和配置格式保持不变。
 
 ### 下载与使用
 
-1. 下载下方 **[arknights-endfield-gacha-renderer-0.2.1-starter.zip](https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer/releases/download/v0.2.1/arknights-endfield-gacha-renderer-0.2.1-starter.zip)** 并完整解压，推荐安装 64 位 Python 3.12。
+1. 下载下方 **[arknights-endfield-gacha-renderer-0.2.2-starter.zip](https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer/releases/download/v0.2.2/arknights-endfield-gacha-renderer-0.2.2-starter.zip)** 并完整解压，推荐安装 64 位 Python 3.12。
 2. Windows 双击 `start.bat`，macOS 或 Linux 执行 `python3 start.py`。首次启动需联网安装依赖，完成后查看 `result.png`。
 3. 用自己的图片替换 `art/01.png` 至 `art/10.png`，编辑 `cards.json` 并重新运行。开发者也可单独下载 wheel 安装。
 
@@ -17,8 +16,8 @@
 - `microtext` 支持两行文字、逐卡设置、自动序号和稀有度。
 - 在 `assets/` 中可放置自备的单枚星级标志、分级图标、NEW 标记和字体。发行包不包含游戏官方素材。
 
-[完整用法](https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer/blob/v0.2.1/README.md) · [资源位置](https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer/blob/v0.2.1/assets/README.md) · [来源与许可](https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer/blob/v0.2.1/NOTICE.md)
+[完整用法](https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer/blob/v0.2.2/README.md) · [资源位置](https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer/blob/v0.2.2/assets/README.md) · [来源与许可](https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer/blob/v0.2.2/NOTICE.md)
 
 本子项目新增及改写代码 100% 由 AI 完成。我没有独立审查和合并代码的能力，PR 可能不会合并。即使合并，也会由 AI 完成。
 
-![自制机器人十连预览](https://raw.githubusercontent.com/FIZZEZ-9/arknights-endfield-gacha-renderer/v0.2.1/examples/preview.png)
+![透明立绘十连预览](https://raw.githubusercontent.com/FIZZEZ-9/arknights-endfield-gacha-renderer/v0.2.2/examples/preview.png)

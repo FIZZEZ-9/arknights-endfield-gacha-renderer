@@ -59,6 +59,25 @@ class CustomizationTests(TestCase):
         with Image.open(manifest.with_name("result.png")) as result:
             self.assertEqual(result.size, (1024, 520))
 
+    def test_demo_contains_only_clean_rgba_illustrations(self):
+        cards, _ = load_manifest(generate(self.root / "demo"))
+        self.assertEqual(len({card.art for card in cards}), 10)
+        unique = {card.art.read_bytes() for card in cards}
+        self.assertEqual(len(unique), 8)
+        for data in unique:
+            offset = 8
+            chunks = set()
+            while offset < len(data):
+                chunks.add(data[offset + 4:offset + 8])
+                offset += int.from_bytes(data[offset:offset + 4], "big") + 12
+            self.assertEqual(offset, len(data))
+            self.assertEqual(chunks, {b"IHDR", b"IDAT", b"IEND"})
+            with Image.open(BytesIO(data)) as art:
+                self.assertEqual(art.mode, "RGBA")
+                rgba = np.asarray(art)
+                self.assertEqual(art.getchannel("A").getextrema(), (0, 255))
+                self.assertFalse(rgba[rgba[:, :, 3] == 0].any())
+
     def test_custom_icons_are_local_and_text_does_not_leak_between_duplicates(self):
         for name, color in [("star.png", "#ff0000"), ("star-SR.png", "#00ff00"), ("new.png", "#0000ff")]:
             Image.new("RGBA", (30, 30), color).save(self.root / name)

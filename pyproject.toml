@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pull-stage"
-version = "0.2.1"
+version = "0.2.2"
 description = "Unofficial Arknights: Endfield gacha ten-pull result renderer adapted from endfield-plugin"
 keywords = ["arknights", "endfield", "gacha", "ten-pull", "renderer"]
 readme = "README.md"
@@ -29,4 +29,4 @@ Repository = "https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer"
 pull-stage = "pull_stage.__main__:main"
 
 [tool.setuptools.package-data]
-pull_stage = ["*.xml", "*.glsl"]
+pull_stage = ["*.xml", "*.glsl", "sample_art/*.png"]

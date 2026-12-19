@@ -10,7 +10,7 @@ Unofficial Python renderer for **Arknights: Endfield** ten-pull gacha results. T
 
 **[下载最新 Release](https://github.com/FIZZEZ-9/arknights-endfield-gacha-renderer/releases/latest)** · [使用自己的图片](#换成自己的立绘) · [自定义星标和字体](assets/README.md) · [AI 开发与维护说明](#ai-开发与维护)
 
-![Arknights Endfield Gacha Renderer 自制机器人十连预览，展示剪影、轮廓光、星标、微缩文字和地面倒影](examples/preview.png)
+![Arknights Endfield Gacha Renderer 透明立绘十连预览，展示剪影、轮廓光、星标、微缩文字和地面倒影](examples/preview.png)
 
 ## 第一次使用
 
@@ -19,7 +19,7 @@ Unofficial Python renderer for **Arknights: Endfield** ten-pull gacha results. T
 3. Windows 双击 **`start.bat`**。macOS 和 Linux 在解压目录运行 `python3 start.py`。首次运行会创建独立的 `.venv` 并联网安装依赖。
 4. 打开同目录的 **`result.png`**。每次运行会覆盖这张图，想保留的结果请先另存。
 
-入门包已经准备了十张用[代码绘制](src/pull_stage/demo.py)的机器人图片。GitHub 自动生成的 Source code 压缩包供开发者使用。已安装这个项目的用户可直接运行 `python -m pull_stage --init my-pulls`，在新目录中生成示例和结果。
+入门包和命令行示例使用同一组 [8 张透明立绘](src/pull_stage/sample_art)。十连中有两张重复出场，十个位置都可以分别换图。GitHub 自动生成的 Source code 压缩包供开发者使用。已安装这个项目的用户可直接运行 `python -m pull_stage --init my-pulls`，在新目录中生成示例和结果。
 
 ## 换成自己的立绘
 
@@ -43,7 +43,7 @@ Unofficial Python renderer for **Arknights: Endfield** ten-pull gacha results. T
 | `rarity` | 必填。`R`、`SR`、`SSR`、`SP`、`UR` 分别绘制 3、4、5、6、7 枚标志。 |
 | `layout` | 默认 `auto`。透明底全身图可用 `full` 显示剪影和倒影。头像或半身图用 `portrait`。无透明背景时只显示肖像。 |
 | `is_new` | `true` 显示 NEW，默认 `false`。 |
-| `height_cm` | 正数，调整全身剪影的相对高度。换图后可删掉示例数值，让程序自动估算。 |
+| `height_cm` | 正数，调整全身剪影的相对高度。省略时由程序自动估算。 |
 | `microtext` | 仅覆盖这张卡的微缩文字。省略则使用全局设置，空字符串隐藏。 |
 
 ### 分辨率与缩放
@@ -88,7 +88,7 @@ from pull_stage import Card, Renderer
 root = Path("my-pulls")
 ranks = ["R", "SR", "R", "SSR", "SP", "UR", "R", "SR", "R", "SSR"]
 cards = [
-    Card(root / "art" / f"{i:02}.png", rank, layout="full", is_new=i in (5, 10))
+    Card(root / "art" / f"{i:02}.png", rank, layout="full", is_new=i in (5, 6))
     for i, rank in enumerate(ranks, 1)
 ]
 with Renderer(resolution="2k", assets_dir=root / "assets",
