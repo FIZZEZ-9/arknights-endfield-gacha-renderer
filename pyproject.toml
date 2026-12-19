@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pull-stage"
+version = "0.1.0"
+description = "Ten-pull PNG renderer with auto-framing, rim lighting and procedural stage reflections"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE", "NOTICE.md"]
+dependencies = [
+    "numpy>=2.2,<3",
+    "opencv-python-headless>=4.11,<5",
+    "Pillow>=11.1",
+    "skia-python>=144.0.post2",
+]
+
+[project.optional-dependencies]
+fast = ["isal>=1.7"]
+gpu = ["moderngl>=5.12,<6"]
+
+[project.urls]
+Repository = "https://github.com/FIZZEZ-9/pull-stage"
+
+[project.scripts]
+pull-stage = "pull_stage.__main__:main"
+
+[tool.setuptools.package-data]
+pull_stage = ["*.xml", "*.glsl"]
